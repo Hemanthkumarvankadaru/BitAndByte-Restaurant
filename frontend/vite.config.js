@@ -6,8 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // Dev-only: forward API and actuator calls to the Spring Boot backend so
-    // the browser sees a single origin and no CORS setup is needed locally.
+    // Dev-only: proxy API and actuator calls to the Spring Boot backend
     proxy: {
       '/api': 'http://localhost:8080',
       '/actuator': 'http://localhost:8080',

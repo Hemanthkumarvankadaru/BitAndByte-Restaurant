@@ -1,32 +1,39 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { ColorModeProvider } from './context/ColorModeContext'
+import { AuthProvider } from './context/AuthContext'
+import { CartProvider } from './context/CartContext'
+import AppRoutes from './routes/AppRoutes'
 
-// Phase 0 placeholder: proves the frontend runs and can reach the backend.
-// Replaced by the real router and pages in Phase 5.
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? ''
-
-function App() {
-  const [backend, setBackend] = useState('checking')
-
-  useEffect(() => {
-    let cancelled = false
-    fetch(`${API_BASE}/actuator/health`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((body) => !cancelled && setBackend(body.status ?? 'UNKNOWN'))
-      .catch(() => !cancelled && setBackend('DOWN'))
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+export default function App() {
   return (
-    <main className="placeholder">
-      <h1>BiteAndByte Restaurant</h1>
-      <p>Phase 0 scaffold. Menu, ordering and admin arrive in later phases.</p>
-      <p>
-        Backend status: <strong data-testid="backend-status">{backend}</strong>
-      </p>
-    </main>
+    <ColorModeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <CartProvider>
+            <AppRoutes />
+          </CartProvider>
+        </AuthProvider>
+      </BrowserRouter>
+
+      {/* Global toast notifications, top-center so they also work on phones */}
+      <Toaster
+        position="top-center"
+        gutter={12}
+        toastOptions={{
+          duration: 3500,
+          style: {
+            borderRadius: '12px',
+            fontFamily: 'Inter, sans-serif',
+            fontWeight: 600,
+            fontSize: '0.875rem',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
+          },
+          success: {
+            iconTheme: { primary: '#FFC107', secondary: '#1A1A1A' },
+          },
+        }}
+      />
+    </ColorModeProvider>
   )
 }
-
-export default App

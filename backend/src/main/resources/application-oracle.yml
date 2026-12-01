@@ -3,5 +3,5 @@
 spring:
   datasource:
     url: ${DB_URL:jdbc:oracle:thin:@//localhost:1521/orcl}
-    username: ${DB_USERNAME:biteandbyte}
+    username: ${DB_USERNAME:bitandbyte}
     password: ${DB_PASSWORD:}

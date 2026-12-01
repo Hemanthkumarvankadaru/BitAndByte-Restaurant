@@ -1,5 +1,5 @@
 {
-  "name": "biteandbyte-restaurant-frontend",
+  "name": "bitandbyte-restaurant-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,8 +12,19 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@hookform/resolvers": "^7.0.6",
+    "@mui/icons-material": "^9.5.0",
+    "@mui/material": "^9.5.0",
+    "axios": "^1.21.1",
+    "framer-motion": "^14.14.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "react-hook-form": "^7.92.0",
+    "react-hot-toast": "^2.6.1",
+    "react-router-dom": "^7.18.5",
+    "recharts": "^3.10.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",
