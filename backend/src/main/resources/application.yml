@@ -2,7 +2,7 @@
 # application-postgres.yml and application-oracle.yml.
 spring:
   application:
-    name: biteandbyte-restaurant
+    name: bitandbyte-restaurant
   config:
     # Optional local secrets file (backend/.env). See backend/.env.example.
     import: optional:file:.env[.properties]
@@ -46,8 +46,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-# Application settings. Typed in com.biteandbyte.restaurant.config.*Properties.
-biteandbyte:
+# Application settings. Typed in com.bitandbyte.restaurant.config.*Properties.
+bitandbyte:
   pricing:
     gst-percent: 5
     delivery-charge: 40.00
@@ -57,18 +57,29 @@ biteandbyte:
     time-zone: Asia/Kolkata
     low-stock-threshold: 5
   cors:
-    allowed-origins: ${BITEANDBYTE_CORS_ORIGINS:http://localhost:5173}
+    allowed-origins: ${BITANDBYTE_CORS_ORIGINS:http://localhost:5173}
   admin:
     username: admin
-    password: ${BITEANDBYTE_ADMIN_PASSWORD:admin}
-    email: ${BITEANDBYTE_ADMIN_EMAIL:admin@biteandbyte-restaurant.local}
-    phone: ${BITEANDBYTE_ADMIN_PHONE:9000000000}
-    full-name: BiteAndByte Admin
+    password: ${BITANDBYTE_ADMIN_PASSWORD:admin}
+    email: ${BITANDBYTE_ADMIN_EMAIL:admin@bitandbyte-restaurant.local}
+    phone: ${BITANDBYTE_ADMIN_PHONE:9000000000}
+    full-name: BitAndByte Admin
+  kitchen:
+    username: kitchen
+    password: ${BITANDBYTE_KITCHEN_PASSWORD:kitchen}
+    email: ${BITANDBYTE_KITCHEN_EMAIL:kitchen@bitandbyte-restaurant.local}
+    phone: ${BITANDBYTE_KITCHEN_PHONE:9000000001}
+    full-name: BitAndByte Kitchen Staff
   seed:
-    menu: ${BITEANDBYTE_SEED_MENU:true}
+    menu: ${BITANDBYTE_SEED_MENU:true}
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    payment-timeout-minutes: 30
   jwt:
     # Required outside the dev profile: at least 32 random characters.
-    secret: ${BITEANDBYTE_JWT_SECRET:}
-    issuer: biteandbyte-restaurant
+    secret: ${BITANDBYTE_JWT_SECRET:}
+    issuer: bitandbyte-restaurant
     access-token-ttl: 15m
     refresh-token-ttl: 7d
