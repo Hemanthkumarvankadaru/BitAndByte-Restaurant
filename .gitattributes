@@ -1,5 +1,6 @@
-# Ensure GitHub Linguist detects frontend JS/JSX and excludes generated wrapper scripts
+# Ensure GitHub Linguist detects frontend JS/JSX as JavaScript and excludes generated wrapper scripts
 *.jsx linguist-detectable=true
+*.jsx linguist-language=JavaScript
 *.js linguist-detectable=true
 backend/mvnw linguist-generated=true
 backend/mvnw.cmd linguist-generated=true

@@ -42,6 +42,7 @@ BitAndByte Restaurant is an online food ordering web application. Customers can 
 ```text
 ├── backend/       Spring Boot REST API (http://localhost:8080)
 ├── frontend/      React + Vite web app (http://localhost:5173)
+└── .gitattributes GitHub language detection configuration
 ```
 
 ---
