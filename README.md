@@ -46,6 +46,7 @@ BitAndByte Restaurant is an online food ordering web application. Customers can 
 ```
 
 ---
+[![Architecture diagram of hemanthkumarvankadaru/bitandbyte-restaurant](https://gitdiagram.com/hemanthkumarvankadaru/bitandbyte-restaurant/diagram.png)](https://gitdiagram.com/hemanthkumarvankadaru/bitandbyte-restaurant?utm_source=readme&utm_medium=picture)
 
 ## How to Start the Backend
 
