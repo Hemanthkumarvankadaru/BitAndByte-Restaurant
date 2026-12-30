@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Backend build output
+backend/target/
+
+# Frontend packages and build output
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Logs
+*.log
+
+# Editor and system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
