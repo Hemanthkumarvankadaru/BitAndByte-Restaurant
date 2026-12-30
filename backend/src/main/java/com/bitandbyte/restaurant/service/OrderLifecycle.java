@@ -1,6 +1,7 @@
 package com.bitandbyte.restaurant.service;
 
 import com.bitandbyte.restaurant.dto.order.OrderResponse;
+import com.bitandbyte.restaurant.email.OrderStatusChangedEvent;
 import com.bitandbyte.restaurant.model.CustomerOrder;
 import com.bitandbyte.restaurant.model.MenuItem;
 import com.bitandbyte.restaurant.model.OrderItem;
@@ -12,20 +13,24 @@ import com.bitandbyte.restaurant.repository.PaymentRepository;
 import com.bitandbyte.restaurant.service.OrderStatusPolicy.Actor;
 import java.time.Clock;
 import java.time.Instant;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 // Handles order status transitions and their side effects:
 // - CANCELLED: restores menu stock, marks pending payments as FAILED, and paid payments as REFUND_PENDING
 // - DELIVERED: marks COD payments as SUCCESS and records delivered timestamp
+// - every change: announces the new status, which emails the customer after the order is saved
 @Component
 public class OrderLifecycle {
 
     private final PaymentRepository payments;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    public OrderLifecycle(PaymentRepository payments, Clock clock) {
+    public OrderLifecycle(PaymentRepository payments, Clock clock, ApplicationEventPublisher events) {
         this.payments = payments;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -41,6 +46,12 @@ public class OrderLifecycle {
             deliver(order, now);
         }
         order.setStatus(target);
+        announce(order);
+    }
+
+    /** Tells listeners about the order's current status. Call it inside the transaction that saves the order. */
+    public void announce(CustomerOrder order) {
+        events.publishEvent(new OrderStatusChangedEvent(order.getId(), order.getStatus()));
     }
 
     /** Full detail for this viewer. The admin view also shows who placed the order. */

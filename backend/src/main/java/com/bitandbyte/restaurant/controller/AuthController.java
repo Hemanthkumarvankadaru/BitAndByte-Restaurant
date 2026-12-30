@@ -2,12 +2,17 @@ package com.bitandbyte.restaurant.controller;
 
 import com.bitandbyte.restaurant.dto.ApiResponse;
 import com.bitandbyte.restaurant.dto.auth.AuthResponse;
+import com.bitandbyte.restaurant.dto.auth.ForgotPasswordRequest;
 import com.bitandbyte.restaurant.dto.auth.LoginRequest;
 import com.bitandbyte.restaurant.dto.auth.RefreshRequest;
 import com.bitandbyte.restaurant.dto.auth.RegisterRequest;
+import com.bitandbyte.restaurant.dto.auth.ResetPasswordRequest;
 import com.bitandbyte.restaurant.dto.auth.UserResponse;
+import com.bitandbyte.restaurant.dto.auth.VerifyEmailRequest;
 import com.bitandbyte.restaurant.security.CurrentUser;
 import com.bitandbyte.restaurant.service.AuthService;
+import com.bitandbyte.restaurant.service.EmailVerificationService;
+import com.bitandbyte.restaurant.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,10 +31,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final EmailVerificationService verification;
+    private final PasswordResetService passwordReset;
     private final CurrentUser currentUser;
 
-    public AuthController(AuthService authService, CurrentUser currentUser) {
+    public AuthController(AuthService authService, EmailVerificationService verification,
+                          PasswordResetService passwordReset, CurrentUser currentUser) {
         this.authService = authService;
+        this.verification = verification;
+        this.passwordReset = passwordReset;
         this.currentUser = currentUser;
     }
 
@@ -61,6 +71,38 @@ public class AuthController {
     public ApiResponse<Void> logout(@Valid @RequestBody RefreshRequest request) {
         authService.logout(request.refreshToken());
         return ApiResponse.message("Logged out");
+    }
+
+    @Operation(summary = "Email a password reset link. The answer is the same whether or not the account exists.")
+    @SecurityRequirements
+    @PostMapping("/forgot-password")
+    public ApiResponse<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.requestPasswordReset(request.email());
+        return ApiResponse.message("If an account uses this email, it will get a link to reset the password. "
+                + "For kitchen staff, an admin approves it first.");
+    }
+
+    @Operation(summary = "Set a new password with the token from the reset email. Signs the user out everywhere.")
+    @SecurityRequirements
+    @PostMapping("/reset-password")
+    public ApiResponse<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordReset.reset(request.token(), request.newPassword());
+        return ApiResponse.message("Password changed. Please log in with your new password.");
+    }
+
+    @Operation(summary = "Confirm an email address with the token from the verification email")
+    @SecurityRequirements
+    @PostMapping("/verify-email")
+    public ApiResponse<Void> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        verification.verify(request.token());
+        return ApiResponse.message("Your email address is verified.");
+    }
+
+    @Operation(summary = "Email the logged-in customer a new verification link")
+    @PostMapping("/resend-verification")
+    public ApiResponse<Void> resendVerification() {
+        verification.resend(currentUser.id());
+        return ApiResponse.message("We sent you a new link. Please check your inbox.");
     }
 
     @Operation(summary = "The logged-in user")

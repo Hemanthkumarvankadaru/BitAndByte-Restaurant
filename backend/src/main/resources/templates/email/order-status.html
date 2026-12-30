@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Order email. Mail apps ignore stylesheets and modern layout, so it uses tables and inline styles. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${order.heading}">Your order is confirmed</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAFAFA;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAFAFA;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+             style="max-width:560px;background-color:#FFFFFF;border:1px solid #E0E0E0;border-radius:12px;">
+        <tr>
+          <td style="background-color:#FFC107;padding:18px 24px;border-radius:12px 12px 0 0;font-size:20px;font-weight:bold;">
+            BitAndByte Restaurant
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px;">
+            <h1 style="margin:0 0 12px;font-size:22px;" th:text="${order.heading}">Your order is confirmed</h1>
+            <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Hi <span th:text="${order.customerName}">Priya</span>,</p>
+            <p style="margin:0 0 16px;font-size:15px;line-height:1.5;" th:text="${order.message}">Thank you for your order.</p>
+
+            <div th:if="${order.cancelReason != null or order.refund != null}"
+                 style="margin:0 0 16px;padding:12px 16px;background-color:#FFEBEE;border-radius:8px;font-size:14px;line-height:1.5;">
+              <div th:if="${order.cancelReason != null}">Reason: <span th:text="${order.cancelReason}">Reason</span></div>
+              <div th:if="${order.refund != null}" th:text="${order.refund}">Refund</div>
+            </div>
+
+            <p style="margin:0 0 16px;font-size:14px;color:#666666;line-height:1.5;">
+              Order <strong style="color:#1A1A1A;" th:text="${order.orderNumber}">BB-20261114-7KQ2M</strong><br>
+              Placed <span th:text="${order.orderedAt}">14 Nov 2026, 7:30 PM</span>
+            </p>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #E0E0E0;">
+              <tr th:each="line : ${order.lines}">
+                <td style="padding:8px 8px 8px 0;border-bottom:1px solid #F0F0F0;">
+                  <span th:text="${line.quantity}">2</span> × <span th:text="${line.name}">Veg Dum Biryani</span>
+                </td>
+                <td align="right" style="padding:8px 0;border-bottom:1px solid #F0F0F0;white-space:nowrap;" th:text="${line.total}">₹458.00</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 0 3px;color:#666666;">Subtotal</td>
+                <td align="right" style="padding:10px 0 3px;" th:text="${order.subtotal}">₹458.00</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;color:#666666;">GST</td>
+                <td align="right" style="padding:3px 0;" th:text="${order.tax}">₹22.90</td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;color:#666666;">Delivery</td>
+                <td align="right" style="padding:3px 0;" th:text="${order.delivery}">₹40.00</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 0;font-size:16px;font-weight:bold;">Total</td>
+                <td align="right" style="padding:8px 0;font-size:16px;font-weight:bold;" th:text="${order.grandTotal}">₹520.90</td>
+              </tr>
+            </table>
+
+            <p style="margin:12px 0 20px;font-size:14px;line-height:1.5;">
+              <span style="color:#666666;">Delivery address</span><br>
+              <span th:text="${order.address}">Banjara Hills, Hyderabad</span>
+            </p>
+
+            <a th:href="${order.orderUrl}" href="#"
+               style="display:inline-block;background-color:#FFC107;color:#1A1A1A;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">
+              View your order
+            </a>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:16px 0 0;font-size:12px;color:#666666;">You get this email because you ordered from BitAndByte Restaurant.</p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

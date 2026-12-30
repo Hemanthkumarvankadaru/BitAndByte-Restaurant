@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Account emails (verify address, password reset). Same look as order-status.html: tables and inline styles only. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${heading}">Reset your password</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAFAFA;font-family:Arial,Helvetica,sans-serif;color:#1A1A1A;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAFAFA;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+             style="max-width:560px;background-color:#FFFFFF;border:1px solid #E0E0E0;border-radius:12px;">
+        <tr>
+          <td style="background-color:#FFC107;padding:18px 24px;border-radius:12px 12px 0 0;font-size:20px;font-weight:bold;">
+            BitAndByte Restaurant
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px;">
+            <h1 style="margin:0 0 12px;font-size:22px;" th:text="${heading}">Reset your password</h1>
+            <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Hi <span th:text="${name}">Priya</span>,</p>
+            <p style="margin:0 0 20px;font-size:15px;line-height:1.5;" th:text="${message}">This link works once.</p>
+            <a th:href="${buttonUrl}" href="#" th:text="${buttonText}"
+               style="display:inline-block;background-color:#FFC107;color:#1A1A1A;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">Choose a new password</a>
+            <p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#666666;" th:text="${note}">Note</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

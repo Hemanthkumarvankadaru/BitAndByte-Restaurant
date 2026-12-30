@@ -118,7 +118,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
-                sx={{ mb: 3 }}
+                sx={{ mb: 1 }}
                 slotProps={{
                   input: {
                   endAdornment: (
@@ -135,6 +135,17 @@ export default function LoginPage() {
                   },
                 }}
               />
+
+              <Box sx={{ textAlign: 'right', mb: 2 }}>
+                <Typography
+                  component={Link}
+                  to="/forgot-password"
+                  variant="body2"
+                  sx={{ color: 'text.secondary', fontWeight: 600, textDecoration: 'underline' }}
+                >
+                  Forgot password?
+                </Typography>
+              </Box>
 
               <Button
                 fullWidth

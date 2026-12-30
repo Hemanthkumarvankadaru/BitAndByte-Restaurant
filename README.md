@@ -11,11 +11,16 @@ BitAndByte Restaurant is an online food ordering web application. Customers can 
 
 - **Account & Addresses:** Register with an email, phone number, and default delivery address; manage multiple saved addresses; change password.
 
+- **Email Verification:** New customers get a link to confirm their email address. They can browse and fill the cart right away, but must verify before placing an order.
+
+- **Forgot Password:** Reset a forgotten password with a one-time email link that works for 30 minutes.
+
 - **Shopping Cart:** Add, update, or remove items. Out-of-stock or unavailable items are flagged automatically before checkout.
 
 - **Checkout & Online Payment:** Orders are priced on the server (5% GST + ₹40 delivery fee, or free delivery on orders above ₹500) and paid online through Razorpay. In local `dev` mode without Razorpay keys, a built-in test payment page lets you simulate confirming or cancelling an order.
 
 - **Order Tracking & History:** View active, delivered, and cancelled orders, see status timestamps, pay for pending orders, or cancel an order before preparation starts (stock is automatically restored).
+
 
 ### For Kitchen Staff
 - **Kitchen Display Board (`/kitchen`):** Shows confirmed and preparing orders (oldest first), with a 5-second auto-refresh(i add redis later ) while the tab is open. Staff can start preparing an order and mark it as ready / out for delivery.
@@ -26,6 +31,8 @@ BitAndByte Restaurant is an online food ordering web application. Customers can 
 - **Menu & Category Management:** Create, edit, activate/deactivate, or soft-delete menu items and categories, and update stock quantities safely.
 
 - **Order Management:** Search and filter orders by status, date, or customer details, move orders through delivery stages, or cancel orders with a reason.
+
+- **Staff Passwords:** The admin can reset a forgotten password by email, like a customer. When kitchen staff forget theirs, the request waits under **Password requests** in the admin panel, and the email is sent only after an admin approves it.
 
 ---
 
@@ -89,6 +96,24 @@ The backend uses the `dev` profile by default (an in-memory H2 database — no d
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=oracle"
    ```
    *(Replace `oracle` with `postgres` for PostgreSQL.)*
+
+### Optional: Turn On Emails (Gmail)
+
+Order emails, email verification and forgot password are off until you add a Gmail account. While they are off, customers can order without verifying:
+
+1. Turn on **2-Step Verification** for the Google account that will send the emails.
+2. Create an **App Password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). Your normal Gmail password will not work.
+3. Add these to `backend/.env` and restart the backend:
+   ```properties
+   MAIL_USERNAME=your-address@gmail.com
+   MAIL_PASSWORD=your16letterapppassword
+   BITANDBYTE_FRONTEND_URL=http://localhost:5173
+   ```
+   `BITANDBYTE_FRONTEND_URL` is the website address used for the links in emails. Change it when you deploy.
+
+The backend log says `Customer emails are on.` at startup. To use another mail server, see the `MAIL_*` settings in `backend/.env.example`.
+
+**Staff accounts:** The default admin and kitchen addresses end in `.local` and cannot receive email. Log in as admin, open **Account settings**, and save your real address under **Recovery email**, then open the link you get. The admin enters the kitchen address when approving a request.
 
 ### Useful Backend URLs
 
@@ -162,10 +187,6 @@ Planned improvements and upcoming features for the project:
 
 
 - **Admin Refund Tracking:** Let admins view orders waiting for refunds (`REFUND_PENDING`) and mark or process them as refunded.
-
-- **Email Notifications:** Send order confirmation and order status update emails using Gmail SMTP without blocking or failing checkout if email delivery fails.
-
-- **Forgot & Reset Password:** Allow customers to reset a forgotten password via an email link.
 
 - **Login Rate Limiting:** Add login attempt throttling by IP and username to block brute-force password guessing.
 

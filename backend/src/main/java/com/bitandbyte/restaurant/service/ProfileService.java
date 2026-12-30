@@ -17,15 +17,17 @@ public class ProfileService {
 
     private final UserRepository users;
     private final CurrentUser currentUser;
+    private final EmailVerificationService verification;
 
-    public ProfileService(UserRepository users, CurrentUser currentUser) {
+    public ProfileService(UserRepository users, CurrentUser currentUser, EmailVerificationService verification) {
         this.users = users;
         this.currentUser = currentUser;
+        this.verification = verification;
     }
 
     @Transactional(readOnly = true)
     public UserResponse get() {
-        return UserResponse.from(me());
+        return toResponse(me());
     }
 
     @Transactional
@@ -38,12 +40,21 @@ public class ProfileService {
         if (users.existsByPhoneAndIdNot(request.phone(), user.getId())) {
             throw ApiException.conflict("PHONE_TAKEN", "An account with this phone number already exists");
         }
+        boolean emailChanged = !email.equalsIgnoreCase(user.getEmail());
         user.setFullName(request.fullName().trim());
         user.setEmail(email);
         user.setPhone(request.phone());
         user.setAge(request.age());
         user.setGender(request.gender());
-        return UserResponse.from(users.saveAndFlush(user));
+        users.saveAndFlush(user);
+        if (emailChanged) {
+            verification.onEmailChanged(user);
+        }
+        return toResponse(user);
+    }
+
+    private UserResponse toResponse(User user) {
+        return UserResponse.from(user, verification.mustVerify(user));
     }
 
     private User me() {

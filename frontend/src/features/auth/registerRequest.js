@@ -43,6 +43,11 @@ const CHECKS = {
   landmark: (v) => (v.length > 100 ? 'At most 100 characters' : null),
 }
 
+/** The problem with one value, or null. Also used by the forgot and reset password pages. */
+export function checkField(field, value) {
+  return CHECKS[field](value)
+}
+
 /** Field -> message for the given step; empty object when the step is valid. */
 export function validateStep(stepIndex, form) {
   const errors = {}

@@ -46,13 +46,14 @@ public class OrderService {
     private final PricingCalculator pricing;
     private final OrderNumberGenerator orderNumbers;
     private final OrderLifecycle lifecycle;
+    private final EmailVerificationService verification;
     private final CurrentUser currentUser;
     private final Clock clock;
 
     public OrderService(CustomerOrderRepository orders, CartItemRepository cartItems, AddressRepository addresses,
                         UserRepository users, PaymentRepository payments, PricingCalculator pricing,
-                        OrderNumberGenerator orderNumbers, OrderLifecycle lifecycle, CurrentUser currentUser,
-                        Clock clock) {
+                        OrderNumberGenerator orderNumbers, OrderLifecycle lifecycle,
+                        EmailVerificationService verification, CurrentUser currentUser, Clock clock) {
         this.orders = orders;
         this.cartItems = cartItems;
         this.addresses = addresses;
@@ -61,6 +62,7 @@ public class OrderService {
         this.pricing = pricing;
         this.orderNumbers = orderNumbers;
         this.lifecycle = lifecycle;
+        this.verification = verification;
         this.currentUser = currentUser;
         this.clock = clock;
     }
@@ -76,6 +78,7 @@ public class OrderService {
             throw ApiException.badRequest("CART_EMPTY", "Your cart is empty");
         }
         User user = users.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId));
+        verification.requireVerified(user);
         Address address = resolveAddress(userId, request.addressId());
 
         CustomerOrder order = new CustomerOrder();
@@ -115,6 +118,8 @@ public class OrderService {
         cartItems.deleteAll(lines);
         // Flush now so any optimistic lock / stock conflict fails here and rolls back
         orders.flush();
+        // COD orders are CONFIRMED from the start, so they never pass through a transition
+        lifecycle.announce(order);
         return lifecycle.toResponse(order, Actor.CUSTOMER);
     }
 
