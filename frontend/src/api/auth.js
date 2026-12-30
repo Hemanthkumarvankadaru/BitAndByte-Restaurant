@@ -30,6 +30,18 @@ export const authApi = {
     }
   },
 
+  /** Always succeeds for a valid address, so it does not reveal whether an account exists. */
+  forgotPassword: (email) => api.post('/api/auth/forgot-password', { email }),
+
+  resetPassword: (token, newPassword) => api.post('/api/auth/reset-password', { token, newPassword }),
+
+  verifyEmail: (token) => api.post('/api/auth/verify-email', { token }),
+
+  resendVerification: async () => {
+    const res = await api.post('/api/auth/resend-verification')
+    return res.data.message
+  },
+
   getCurrentUser: async () => {
     const res = await api.get('/api/auth/me')
     return res.data.data

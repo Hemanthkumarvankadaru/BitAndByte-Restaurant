@@ -36,6 +36,7 @@ import AddressFormDialog from '../../components/AddressFormDialog'
 import PageTransition from '../../components/PageTransition'
 import { fromAddressResponse } from '../../utils/addressForm'
 import { errorMessage, splitFieldErrors } from '../../utils/apiErrors'
+import AdminEmailForm from './AdminEmailForm'
 
 const PROFILE_FIELDS = ['fullName', 'email', 'phone', 'age', 'gender']
 const PASSWORD_FIELDS = ['currentPassword', 'newPassword']
@@ -95,7 +96,7 @@ export default function ProfilePage() {
 }
 
 function StaffAccountCard() {
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   return (
     <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', p: 3 }}>
       <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>
@@ -107,6 +108,7 @@ function StaffAccountCard() {
       <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
         Staff account details are managed by the restaurant. You can change your password under Security.
       </Typography>
+      {isAdmin && <AdminEmailForm />}
     </Card>
   )
 }

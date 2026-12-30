@@ -12,6 +12,9 @@ import ScrollToTop from '../components/ScrollToTop'
 import HomePage from '../features/home/HomePage'
 import LoginPage from '../features/auth/LoginPage'
 import RegisterPage from '../features/auth/RegisterPage'
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage'
+import ResetPasswordPage from '../features/auth/ResetPasswordPage'
+import VerifyEmailPage from '../features/auth/VerifyEmailPage'
 
 // Lazily load heavier pages to reduce initial bundle size
 const MenuPage = lazy(() => import('../features/menu/MenuPage'))
@@ -32,6 +35,7 @@ const AdminDashboard = lazy(() => import('../features/admin/AdminDashboard'))
 const AdminMenuPage = lazy(() => import('../features/admin/AdminMenuPage'))
 const AdminOrdersPage = lazy(() => import('../features/admin/AdminOrdersPage'))
 const AdminCategoriesPage = lazy(() => import('../features/admin/AdminCategoriesPage'))
+const AdminPasswordRequestsPage = lazy(() => import('../features/admin/AdminPasswordRequestsPage'))
 
 // Kitchen Display System (KDS)
 const KitchenDashboard = lazy(() => import('../features/kitchen/KitchenDashboard'))
@@ -64,6 +68,10 @@ export default function AppRoutes() {
               <Route path="menu" element={<MenuPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="forgot-password" element={<ForgotPasswordPage />} />
+              {/* Opened from links in emails, with the token after '#' */}
+              <Route path="reset-password" element={<ResetPasswordPage />} />
+              <Route path="verify-email" element={<VerifyEmailPage />} />
 
               {/* Customer-only */}
               <Route
@@ -144,6 +152,7 @@ export default function AppRoutes() {
                 <Route path="orders" element={<AdminOrdersPage />} />
                 <Route path="menu" element={<AdminMenuPage />} />
                 <Route path="categories" element={<AdminCategoriesPage />} />
+                <Route path="password-requests" element={<AdminPasswordRequestsPage />} />
               </Route>
 
               {/* 404 */}

@@ -24,6 +24,10 @@ public class User extends AuditedEntity {
     @Column(name = "email", nullable = false, length = 120)
     private String email;
 
+    /** Set by the link in the verification email, or by a password reset link. True for new staff accounts. */
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
     @Column(name = "phone", nullable = false, length = 15)
     private String phone;
 

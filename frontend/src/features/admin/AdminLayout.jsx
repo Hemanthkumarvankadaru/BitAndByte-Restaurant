@@ -1,6 +1,8 @@
 // Admin section layout: a sticky left sidebar on md+ screens, a sticky scrollable tab bar below md.
+import { useEffect } from 'react'
 import {
   Box,
+  Chip,
   List,
   ListItem,
   ListItemButton,
@@ -16,24 +18,40 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined'
 import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu'
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
 import SoupKitchenOutlinedIcon from '@mui/icons-material/SoupKitchenOutlined'
+import LockResetIcon from '@mui/icons-material/LockReset'
 import FastfoodIcon from '@mui/icons-material/Fastfood'
 import { Link, useLocation, Outlet } from 'react-router-dom'
+import { adminApi } from '../../api/admin'
+import { useAdminQuery } from './adminUtils'
 
 const SIDEBAR_W = 230
 // Heights of the sticky Navbar (see components/Navbar: Toolbar minHeight).
 const NAVBAR_H = { xs: 64, md: 72 }
+
+const PASSWORD_REQUESTS = '/admin/password-requests'
+const REQUESTS_REFRESH_MS = 60_000
 
 const NAV = [
   { label: 'Dashboard', icon: <DashboardOutlinedIcon />, path: '/admin/dashboard' },
   { label: 'Orders', icon: <ReceiptLongOutlinedIcon />, path: '/admin/orders' },
   { label: 'Menu', icon: <RestaurantMenuIcon />, path: '/admin/menu' },
   { label: 'Categories', icon: <CategoryOutlinedIcon />, path: '/admin/categories' },
+  { label: 'Password requests', icon: <LockResetIcon />, path: PASSWORD_REQUESTS },
   { label: 'Kitchen display', icon: <SoupKitchenOutlinedIcon />, path: '/kitchen', external: true },
 ]
 
 export default function AdminLayout() {
   const { pathname } = useLocation()
   const current = NAV.find((n) => !n.external && pathname.startsWith(n.path))?.path ?? false
+
+  // Loaded here so the menu can show how many staff members are waiting on every admin page.
+  const passwordRequests = useAdminQuery(adminApi.getPasswordRequests)
+  const waiting = passwordRequests.data?.length || 0
+  const { reload } = passwordRequests
+  useEffect(() => {
+    const timer = setInterval(reload, REQUESTS_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [reload])
 
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, flex: 1, minHeight: 0 }}>
@@ -67,7 +85,7 @@ export default function AdminLayout() {
             <Tab
               key={item.path}
               value={item.external ? `ext:${item.path}` : item.path}
-              label={item.label}
+              label={item.path === PASSWORD_REQUESTS && waiting ? `${item.label} (${waiting})` : item.label}
               icon={item.icon}
               iconPosition="start"
               component={Link}
@@ -148,6 +166,9 @@ export default function AdminLayout() {
                     primary={item.label}
                     slotProps={{ primary: { sx: { fontWeight: active ? 800 : 600, fontSize: '0.9rem' } } }}
                   />
+                  {item.path === PASSWORD_REQUESTS && waiting > 0 && (
+                    <Chip label={waiting} size="small" color="error" aria-label={`${waiting} waiting`} sx={{ height: 20, fontWeight: 800 }} />
+                  )}
                 </ListItemButton>
               </ListItem>
             )
@@ -156,7 +177,7 @@ export default function AdminLayout() {
       </Box>
 
       <Box component="main" sx={{ flex: 1, minWidth: 0, overflowX: 'hidden' }}>
-        <Outlet />
+        <Outlet context={passwordRequests} />
       </Box>
     </Box>
   )

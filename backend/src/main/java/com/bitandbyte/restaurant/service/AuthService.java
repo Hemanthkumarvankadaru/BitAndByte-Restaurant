@@ -1,5 +1,6 @@
 package com.bitandbyte.restaurant.service;
 
+import com.bitandbyte.restaurant.config.EmailProperties;
 import com.bitandbyte.restaurant.dto.auth.AuthResponse;
 import com.bitandbyte.restaurant.dto.auth.ChangePasswordRequest;
 import com.bitandbyte.restaurant.dto.auth.LoginRequest;
@@ -8,10 +9,12 @@ import com.bitandbyte.restaurant.dto.auth.UserResponse;
 import com.bitandbyte.restaurant.exception.ApiException;
 import com.bitandbyte.restaurant.exception.ResourceNotFoundException;
 import com.bitandbyte.restaurant.model.Address;
+import com.bitandbyte.restaurant.model.EmailLinkPurpose;
 import com.bitandbyte.restaurant.model.Role;
 import com.bitandbyte.restaurant.model.User;
 import com.bitandbyte.restaurant.repository.AddressRepository;
 import com.bitandbyte.restaurant.repository.UserRepository;
+import com.bitandbyte.restaurant.security.EmailLinkTokenService;
 import com.bitandbyte.restaurant.security.JwtService;
 import com.bitandbyte.restaurant.security.RefreshTokenService;
 import java.util.Locale;
@@ -30,6 +33,10 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokens;
+    private final EmailLinkTokenService emailLinks;
+    private final EmailVerificationService verification;
+    private final PasswordResetService passwordReset;
+    private final EmailProperties email;
 
     /**
      * Hash checked when the login name is unknown, so a wrong username takes as long as a
@@ -38,12 +45,18 @@ public class AuthService {
     private final String dummyHash;
 
     public AuthService(UserRepository users, AddressRepository addresses, PasswordEncoder passwordEncoder,
-                       JwtService jwtService, RefreshTokenService refreshTokens) {
+                       JwtService jwtService, RefreshTokenService refreshTokens,
+                       EmailLinkTokenService emailLinks, EmailVerificationService verification,
+                       PasswordResetService passwordReset, EmailProperties email) {
         this.users = users;
         this.addresses = addresses;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokens = refreshTokens;
+        this.emailLinks = emailLinks;
+        this.verification = verification;
+        this.passwordReset = passwordReset;
+        this.email = email;
         this.dummyHash = passwordEncoder.encode("timing-equaliser-not-a-real-password");
     }
 
@@ -83,6 +96,7 @@ public class AuthService {
         address.setLandmark(a.landmark() == null ? null : a.landmark().trim());
         address.setDefaultAddress(true);
         addresses.save(address);
+        verification.sendLink(user);
 
         return issueTokens(user);
     }
@@ -121,7 +135,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public UserResponse me(Long userId) {
-        return UserResponse.from(findUser(userId));
+        return toResponse(findUser(userId));
     }
 
     /** Changes the password and signs the user out everywhere else by revoking refresh tokens. */
@@ -136,13 +150,27 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         refreshTokens.revokeAll(userId);
+        emailLinks.invalidateAll(userId, EmailLinkPurpose.PASSWORD_RESET);
+    }
+
+    /** Emails a reset link, or asks an admin to approve it, in the background. Never says whether the account exists. */
+    public void requestPasswordReset(String address) {
+        if (!email.isEnabled()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "EMAIL_UNAVAILABLE",
+                    "We cannot send password reset emails right now. Please contact the restaurant.");
+        }
+        passwordReset.request(normalise(address));
     }
 
     private AuthResponse issueTokens(User user) {
         JwtService.AccessToken access = jwtService.issueAccessToken(user);
         RefreshTokenService.IssuedRefreshToken refresh = refreshTokens.create(user);
         return new AuthResponse(access.value(), refresh.value(), AuthResponse.BEARER,
-                jwtService.accessTokenTtlSeconds(), refreshTokens.refreshTokenTtlSeconds(), UserResponse.from(user));
+                jwtService.accessTokenTtlSeconds(), refreshTokens.refreshTokenTtlSeconds(), toResponse(user));
+    }
+
+    private UserResponse toResponse(User user) {
+        return UserResponse.from(user, verification.mustVerify(user));
     }
 
     private User findUser(Long userId) {

@@ -26,7 +26,8 @@ public class SecurityConfig {
 
     // Auth endpoints that should work even if the client sends an expired token
     private static final Set<String> TOKENLESS_AUTH_PATHS = Set.of(
-            "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout");
+            "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
+            "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email");
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JsonAuthErrorHandlers authErrors,
@@ -53,7 +54,7 @@ public class SecurityConfig {
                 // Admin only
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 // Logged-in users (both admin and customer)
-                .requestMatchers("/api/auth/me", "/api/profile/password").authenticated()
+                .requestMatchers("/api/auth/me", "/api/auth/resend-verification", "/api/profile/password").authenticated()
                 // Customer-only features (cart, orders, checkout, addresses)
                 .requestMatchers("/api/cart", "/api/cart/**", "/api/orders", "/api/orders/**",
                         "/api/addresses", "/api/addresses/**", "/api/profile", "/api/profile/**",

@@ -79,6 +79,8 @@ public class DataInitializer implements ApplicationRunner {
         user.setFullName(fullName);
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setRole(role);
+        // The restaurant configured this address itself.
+        user.setEmailVerified(true);
         users.save(user);
         if (usesDefaultPassword) {
             log.warn("Created {} account '{}' with the default password '{}'. Local dev only.",

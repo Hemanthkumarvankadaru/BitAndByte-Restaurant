@@ -63,6 +63,22 @@ export const adminApi = {
     return res.data.data
   },
 
+  /** Kitchen staff who forgot their password and wait for approval. */
+  getPasswordRequests: async () => {
+    const res = await api.get('/api/admin/password-requests')
+    return res.data.data
+  },
+
+  approvePasswordRequest: (id, email) => api.post(`/api/admin/password-requests/${id}/approve`, { email }),
+
+  rejectPasswordRequest: (id) => api.delete(`/api/admin/password-requests/${id}`),
+
+  /** The logged-in admin's own address. */
+  changeOwnEmail: async (data) => {
+    const res = await api.put('/api/admin/account/email', data)
+    return res.data.data
+  },
+
   getOrders: async (params = {}) => {
     const res = await api.get('/api/admin/orders', { params })
     return res.data.data
